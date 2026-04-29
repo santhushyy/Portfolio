@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santhushi Ekanayake | Data Scientist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+  <!-- Feather Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    :root {
+      --background: #0a0a0a;
+      --foreground: #ededed;
+      --neon-blue: #00f3ff;
+      --neon-green: #00ff9d;
+      --neon-glow: rgba(0, 243, 255, 0.15);
+      --neon-border: rgba(0, 243, 255, 0.4);
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Grid Background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .glass {
+      background: rgba(17, 24, 39, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--neon-border);
+      box-shadow: 0 4px 30px var(--neon-glow);
+    }
+
+    .text-glow {
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
+    }
+
+    .text-glow-green {
+      text-shadow: 0 0 10px rgba(0, 255, 157, 0.5), 0 0 20px rgba(0, 255, 157, 0.3);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--background);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 243, 255, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 243, 255, 0.6);
+    }
+
+    /* Cursor Spotlight */
+    #spotlight {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(400px circle at center, rgba(0, 243, 255, 0.08), transparent 80%);
+      transition: opacity 0.3s;
+      opacity: 0;
+    }
+
+    /* Animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glitch {
+      position: relative;
+      color: white;
+    }
+
+    .cursor-blink {
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* Particles */
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--neon-blue);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: float-up linear infinite;
+    }
+
+    @keyframes float-up {
+      to {
+        transform: translateY(-100vh);
+        opacity: 0;
+      }
+    }
+
+    /* Terminal UI hidden state */
+    #terminal-overlay {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.3s ease;
+    }
+
+    #terminal-overlay.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            neonBlue: '#00f3ff',
+            neonGreen: '#00ff9d',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script type="text/javascript">
+      (function () {
+        // Replace "YOUR_PUBLIC_KEY" with your actual EmailJS public key
+        emailjs.init({
+          publicKey: "fKlYooXgQJXWsoBx5",
+        });
+      })();
+  </script>
+</head>
+
+<body class="selection:bg-neonBlue selection:text-black antialiased relative">
+
+  <!-- Cursor Spotlight -->
+  <div id="spotlight"></div>
+
+  <!-- Scroll to Top Button -->
+  <button id="scroll-top-btn"
+    class="fixed bottom-6 right-6 z-[60] p-4 rounded-full bg-neonBlue/10 border border-neonBlue/30 text-neonBlue hover:bg-neonBlue/20 hover:scale-110 transition-all shadow-[0_0_15px_rgba(0,243,255,0.3)] backdrop-blur-md opacity-0 pointer-events-none">
+    <i data-feather="arrow-up"></i>
+  </button>
+
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 py-5 bg-transparent">
+    <div class="container mx-auto px-6 max-w-6xl flex justify-between items-center">
+      <a href="#" class="text-xl font-bold tracking-tighter text-glow text-white">SE.</a>
+      <div class="hidden md:flex items-center space-x-8">
+        <a href="#about"
+          class="text-sm font-medium uppercase tracking-widest text-neutral-400 hover:text-neonBlue transition-colors relative group">
+          About
+          <span class="absolute -bottom-1 left-0 w-0 h-[2px] bg-neonBlue transition-all group-hover:w-full"></span>
+        </a>
+        <a href="#insights"
+          class="text-sm font-medium uppercase tracking-widest text-neutral-400 hover:text-neonBlue transition-colors relative group">
+          Insights
+          <span class="absolute -bottom-1 left-0 w-0 h-[2px] bg-neonBlue transition-all group-hover:w-full"></span>
+        </a>
+        <a href="#projects"
+          class="text-sm font-medium uppercase tracking-widest text-neutral-400 hover:text-neonBlue transition-colors relative group">
+          Projects
+          <span class="absolute -bottom-1 left-0 w-0 h-[2px] bg-neonBlue transition-all group-hover:w-full"></span>
+        </a>
+        <a href="#contact"
+          class="text-sm font-medium uppercase tracking-widest text-neutral-400 hover:text-neonBlue transition-colors relative group">
+          Contact
+          <span class="absolute -bottom-1 left-0 w-0 h-[2px] bg-neonBlue transition-all group-hover:w-full"></span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="min-h-screen flex items-center justify-center relative pt-20" id="about">
+    <div id="particles-container" class="absolute inset-0 z-0 overflow-hidden"></div>
+    <div class="container mx-auto px-6 z-10 max-w-6xl">
+      <div class="flex flex-col items-center text-center gap-12">
+
+        <div class="space-y-6 fade-up max-w-4xl flex flex-col items-center">
+          <div
+            class="w-48 h-48 md:w-56 md:h-56 rounded-full border-2 border-neonBlue/50 p-1 mb-4 glass overflow-hidden shadow-[0_0_20px_rgba(0,243,255,0.2)]">
+            <img src="profile.jpeg" alt="Santhushi"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              class="w-full h-full object-cover rounded-full mix-blend-screen">
+            <span style="display:none;"
+              class="text-3xl font-bold items-center justify-center h-full w-full bg-clip-text text-transparent bg-gradient-to-tr from-neonBlue to-neonGreen">SE</span>
+          </div>
+          <h2 class="text-neonBlue font-mono text-sm uppercase tracking-[0.2em] mb-2">Applied Data Science Undergraduate
+          </h2>
+          <h1 class="text-5xl md:text-7xl font-bold tracking-tighter mb-4">
+            <span class="text-glow text-white glitch">Santhushi</span><br />
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-neonBlue to-neonGreen text-glow-green">Ekanayake</span>
+          </h1>
+
+          <div class="h-10 text-xl md:text-2xl font-light text-neutral-300 flex items-center justify-center font-mono">
+            <span class="text-neonBlue mr-2">&gt;</span>
+            <span id="typing-text"></span><span class="cursor-blink inline-block w-3 h-6 bg-neonBlue ml-1"></span>
+          </div>
+
+          <div class="flex items-center justify-center gap-4 pt-6">
+            <a href="#projects"
+              class="px-8 py-3 bg-gradient-to-r from-blue-600 to-teal-500 rounded-full font-medium text-white shadow-[0_0_20px_rgba(0,243,255,0.3)] hover:shadow-[0_0_30px_rgba(0,243,255,0.6)] transition-all hover:scale-105 inline-block">
+              Explore Work
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Data Insights Section -->
+  <section class="py-24 relative" id="insights">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <div class="mb-16 fade-up">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">
+          Data <span class="text-neonBlue">Insights</span> About Me
+        </h2>
+        <div class="w-20 h-1 bg-gradient-to-r from-neonBlue to-neonGreen rounded-full mb-6"></div>
+        <p class="text-neutral-400 max-w-2xl text-lg leading-relaxed">
+          I specialize in transforming raw datasets into powerful, actionable narratives. With a strong foundation in
+          Python, R, and SQL, I build predictive models and intuitive visualizations that empower decision-making. My
+          work spans from natural language processing and clustering algorithms to large-scale data mining across
+          diverse industries.
+        </p>
+      </div>
+
+      <div class="max-w-3xl mx-auto">
+        <div class="glass p-8 rounded-2xl border border-white/5 relative overflow-hidden fade-up">
+          <h3 class="text-xl font-bold mb-6 flex items-center gap-2 text-white">
+            <span class="text-neonBlue">//</span> Preferred Tools
+          </h3>
+          <div class="space-y-5" id="skill-bars">
+            <!-- Skills populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section class="py-24 bg-neutral-900/30" id="projects">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <div class="mb-16 fade-up">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">
+          Featured <span class="text-neonGreen">Work</span>
+        </h2>
+        <div class="w-20 h-1 bg-gradient-to-r from-neonGreen to-teal-500 rounded-full"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Project 1 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-neonBlue/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-neonBlue/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="bar-chart-2" class="text-neonBlue"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">Olympic Gold
+            Rush</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Analyzing historical Olympic medal data.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> SQL queries, Power BI visualizations.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Visualized 41K+ medals, found 6.72% win rate.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">SQL</span>
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Power
+              BI</span>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-neonGreen/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card"
+          style="transition-delay: 0.1s;">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-neonGreen/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="activity" class="text-neonGreen"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow-green transition-all relative z-10 text-white">
+            Shopper Intention</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Segmenting shoppers and predicting intent.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> Clustering, KNN/Naive Bayes modeling.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Evaluated highly accurate models (ROC-AUC).</p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">R</span>
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Clustering</span>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-blue-400/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-blue-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="database" class="text-blue-400"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">Global Sales
+            Patterns</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Identifying patterns in global sales data.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> Association rule mining in R.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Insights improving marketing decisions.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Data
+              Mining</span>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-red-400/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card"
+          style="transition-delay: 0.1s;">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-red-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="map" class="text-red-400"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">Yorkshire
+            Crime Analysis</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Patterns in spatial crime data.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> Apriori algorithm on 500K+ transactions.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Generated 150+ association rules.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Python</span>
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Apriori</span>
+          </div>
+        </div>
+
+        <!-- Project 5 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-yellow-400/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-yellow-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="zap" class="text-yellow-400"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">EPC
+            Manchester Energy Trends</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Analyzing regional energy performance data.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> SQL analysis on 356K+ records.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Built interactive Power BI dashboard for trends.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">SQL</span>
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Power
+              BI</span>
+          </div>
+        </div>
+
+        <!-- Project 6 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-purple-400/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card"
+          style="transition-delay: 0.1s;">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-purple-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="home" class="text-purple-400"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">Greater
+            London Property</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Multi-year property data integration.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> SQL cleaning and transformation (2020-2023).
+            </p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Unified dataset revealing ownership distributions.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">SQL</span>
+          </div>
+        </div>
+
+        <!-- Project 7 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-red-500/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-red-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="file-text" class="text-red-500"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">AI Policy
+            Summarizer</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Extracting insights from complex policy
+              documents.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> Automated document processing & NLP.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Structured, scenario-based policy outputs.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">NLP</span>
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Python</span>
+          </div>
+        </div>
+
+        <!-- Project 8 -->
+        <div
+          class="glass p-8 rounded-2xl border border-white/5 hover:border-teal-400/50 transition-all duration-300 group cursor-pointer relative overflow-hidden fade-up tilt-card"
+          style="transition-delay: 0.1s;">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-teal-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          </div>
+          <div class="flex justify-between items-start mb-6 relative z-10">
+            <div class="p-3 bg-black/50 rounded-xl border border-white/10">
+              <i data-feather="message-square" class="text-teal-400"></i>
+            </div>
+            <i data-feather="external-link" class="text-neutral-500 hover:text-neonBlue"></i>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 group-hover:text-glow transition-all relative z-10 text-white">Comparative
+            Corpus Analysis</h3>
+          <div class="space-y-3 mb-6 text-sm text-neutral-300 relative z-10">
+            <p><span class="text-neutral-500 font-mono">Problem:</span> Analyzing tea industry language variations.</p>
+            <p><span class="text-neutral-500 font-mono">Approach:</span> Comparing research articles vs Reddit using
+              corpus tools.</p>
+            <p><span class="text-neonGreen font-mono">Impact:</span> Highlighted academic vs consumer-focused
+              perspectives.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 relative z-10">
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Data
+              Mining</span>
+            <span
+              class="px-3 py-1 text-xs font-mono bg-blue-900/30 text-blue-300 rounded-full border border-blue-800/50">Linguistics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Education & Leadership Section -->
+  <section class="py-24 relative" id="experience">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <div class="mb-16 fade-up">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">
+          Experience & <span class="text-neonBlue">Education</span>
+        </h2>
+        <div class="w-20 h-1 bg-gradient-to-r from-neonBlue to-neonGreen rounded-full"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+        <!-- Education -->
+        <div class="space-y-6 fade-up">
+          <h3 class="text-xl font-bold flex items-center gap-2 text-white mb-6">
+            <i data-feather="book-open" class="text-neonBlue"></i> Education
+          </h3>
+          <div class="glass p-6 rounded-2xl border-l-4 border-l-neonBlue hover:bg-white/5 transition-colors">
+            <h4 class="font-bold text-white">BSc in Applied Data Science Communication</h4>
+            <p class="text-neonBlue text-sm font-mono mb-2">General Sir John Kotelawala Defence University</p>
+            <p class="text-neutral-400 text-sm">Ongoing 2024–2027</p>
+          </div>
+          <div class="glass p-6 rounded-2xl border-l-4 border-l-neonBlue hover:bg-white/5 transition-colors">
+            <h4 class="font-bold text-white">Commerce Stream</h4>
+            <p class="text-neonBlue text-sm font-mono mb-2">Sirimavo Bandaranaike Vidyalaya</p>
+            <p class="text-neutral-400 text-sm">2009 – 2023</p>
+          </div>
+        </div>
+
+        <!-- Leadership -->
+        <div class="space-y-6 fade-up" style="transition-delay: 0.2s;">
+          <h3 class="text-xl font-bold flex items-center gap-2 text-white mb-6">
+            <i data-feather="users" class="text-neonGreen"></i> Leadership
+          </h3>
+          <div class="glass p-6 rounded-2xl border-l-4 border-l-neonGreen hover:bg-white/5 transition-colors">
+            <h4 class="font-bold text-white">Social Media Coordinator (2025–2026)</h4>
+            <p class="text-neonGreen text-sm font-mono mb-2">AI Data Science Club – KDU</p>
+            <p class="text-neutral-400 text-sm">Managed digital presence, executed content strategies, and promoted
+              events.</p>
+          </div>
+          <div class="glass p-6 rounded-2xl border-l-4 border-l-neonGreen hover:bg-white/5 transition-colors">
+            <h4 class="font-bold text-white">PR Standing Committee Member (2024–2025)</h4>
+            <p class="text-neonGreen text-sm font-mono mb-2">Toastmasters Club – KDU</p>
+            <p class="text-neutral-400 text-sm">Supported public relations, branding, and communication initiatives.</p>
+          </div>
+          <div class="glass p-6 rounded-2xl border-l-4 border-l-neonGreen hover:bg-white/5 transition-colors">
+            <h4 class="font-bold text-white">School Prefects’ Guild & Sports Captain</h4>
+            <p class="text-neonGreen text-sm font-mono mb-2">Sirimavo Bandaranaike Vidyalaya</p>
+            <p class="text-neutral-400 text-sm">Senior Prefect (21-22), Swimming Team Captain (20-21), Inter House Vice
+              Games Captain (21-22).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Achievements & References Section -->
+  <section class="py-24 bg-neutral-900/30" id="achievements">
+    <div class="container mx-auto px-6 max-w-6xl">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+
+        <!-- Achievements -->
+        <div class="fade-up">
+          <div class="mb-10">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">
+              Awards & <span class="text-yellow-400">Achievements</span>
+            </h2>
+            <div class="w-16 h-1 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="glass p-5 rounded-xl border border-white/5 flex gap-4 items-start">
+              <i data-feather="award" class="text-yellow-400 mt-1 shrink-0"></i>
+              <div>
+                <h4 class="font-bold text-white text-sm md:text-base">Toastmasters Pathways – Level 2 (2025)</h4>
+                <p class="text-neutral-400 text-sm">Presentation Mastery Path</p>
+              </div>
+            </div>
+            <div class="glass p-5 rounded-xl border border-white/5 flex gap-4 items-start">
+              <i data-feather="award" class="text-yellow-400 mt-1 shrink-0"></i>
+              <div>
+                <h4 class="font-bold text-white text-sm md:text-base">NVQ Level 3 (2023)</h4>
+                <p class="text-neutral-400 text-sm">Sri Lanka Computer Competencies License</p>
+              </div>
+            </div>
+            <div class="glass p-5 rounded-xl border border-white/5 flex gap-4 items-start">
+              <i data-feather="award" class="text-yellow-400 mt-1 shrink-0"></i>
+              <div>
+                <h4 class="font-bold text-white text-sm md:text-base">University Colors</h4>
+                <p class="text-neutral-400 text-sm">Swimming (2024), Water Polo (2025), University Merit Award (Swimming
+                  2025)</p>
+              </div>
+            </div>
+            <div class="glass p-5 rounded-xl border border-white/5 flex gap-4 items-start">
+              <i data-feather="award" class="text-yellow-400 mt-1 shrink-0"></i>
+              <div>
+                <h4 class="font-bold text-white text-sm md:text-base">Swimming Championships</h4>
+                <p class="text-neutral-400 text-sm">48th National Age Group (100m Free 1st, 200m Free 2nd), Western
+                  Province Games (2nd Runner Up).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- References -->
+        <div class="fade-up" style="transition-delay: 0.2s;">
+          <div class="mb-10">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">
+              References
+            </h2>
+            <div class="w-16 h-1 bg-gradient-to-r from-neutral-400 to-neutral-600 rounded-full"></div>
+          </div>
+          <div class="space-y-6">
+            <div class="glass p-6 rounded-2xl border-l-4 border-l-neutral-400 hover:bg-white/5 transition-colors">
+              <h4 class="font-bold text-white text-lg">Chamodhi Wickramasinghe</h4>
+              <p class="text-neutral-400 text-sm mb-3">Lecturer in Data Science, KDU</p>
+              <div class="flex flex-col gap-2 text-sm font-mono text-neonBlue">
+                <span class="flex items-center gap-2"><i data-feather="mail" class="w-4 h-4"></i>
+                  wickramasinghe.bct@kdu.ac.lk</span>
+                <span class="flex items-center gap-2"><i data-feather="phone" class="w-4 h-4"></i> +94 71 361
+                  2792</span>
+              </div>
+            </div>
+            <div class="glass p-6 rounded-2xl border-l-4 border-l-neutral-400 hover:bg-white/5 transition-colors">
+              <h4 class="font-bold text-white text-lg">Wimansha Abeywickrama</h4>
+              <p class="text-neutral-400 text-sm mb-3">Senior Lecturer - Grade I, KDU</p>
+              <div class="flex flex-col gap-2 text-sm font-mono text-neonBlue">
+                <span class="flex items-center gap-2"><i data-feather="mail" class="w-4 h-4"></i>
+                  wimansha@kdu.ac.lk</span>
+                <span class="flex items-center gap-2"><i data-feather="phone" class="w-4 h-4"></i> +94 71 0219 428 / +94
+                  77 3611 801</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="py-32 relative" id="contact">
+    <div class="container mx-auto px-6 max-w-5xl relative z-10 fade-up">
+      <div class="glass p-8 md:p-16 rounded-[2rem] border border-neonBlue/30 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-neonBlue/5 to-transparent opacity-50 pointer-events-none">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 relative z-10">
+          <!-- Left: Info -->
+          <div class="flex flex-col justify-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 text-white">
+              Let's Build Something <br />
+              <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-neonBlue to-neonGreen text-glow">Data-Driven</span>
+            </h2>
+            <p class="text-neutral-400 text-lg mb-8 leading-relaxed">
+              Open to research collaborations, internships, and exciting data science opportunities. Let's turn your raw
+              data into actionable strategies.
+            </p>
+            <div class="space-y-4">
+              <a href="mailto:santhushiekanayake@gmail.com"
+                class="flex items-center gap-4 text-neutral-300 hover:text-neonBlue transition-colors group">
+                <div
+                  class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-neonBlue/50 transition-colors">
+                  <i data-feather="mail" class="w-5 h-5"></i>
+                </div>
+                <span class="font-mono text-sm">santhushiekanayake@gmail.com</span>
+              </a>
+              <a href="https://github.com/santhushyy" target="_blank"
+                class="flex items-center gap-4 text-neutral-300 hover:text-neonBlue transition-colors group">
+                <div
+                  class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-neonBlue/50 transition-colors">
+                  <i data-feather="github" class="w-5 h-5"></i>
+                </div>
+                <span class="font-mono text-sm">github.com/santhushyy</span>
+              </a>
+              <a href="https://www.linkedin.com/in/santhushiekanayake" target="_blank"
+                class="flex items-center gap-4 text-neutral-300 hover:text-neonBlue transition-colors group">
+                <div
+                  class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-neonBlue/50 transition-colors">
+                  <i data-feather="linkedin" class="w-5 h-5"></i>
+                </div>
+                <span class="font-mono text-sm">linkedin.com/in/santhushiekanayake</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Form -->
+          <div class="bg-black/40 p-6 md:p-8 rounded-2xl border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+            <form id="contact-form" class="space-y-4">
+              <div>
+                <label class="block text-neutral-400 text-sm font-mono mb-2" for="user_name">Name</label>
+                <input type="text" name="user_name" id="user_name" required
+                  class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neonBlue focus:bg-white/10 transition-colors"
+                  placeholder="John Doe">
+              </div>
+              <div>
+                <label class="block text-neutral-400 text-sm font-mono mb-2" for="user_email">Email</label>
+                <input type="email" name="user_email" id="user_email" required
+                  class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neonBlue focus:bg-white/10 transition-colors"
+                  placeholder="john@example.com">
+              </div>
+              <div>
+                <label class="block text-neutral-400 text-sm font-mono mb-2" for="message">Message</label>
+                <textarea name="message" id="message" rows="4" required
+                  class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neonBlue focus:bg-white/10 transition-colors resize-none"
+                  placeholder="How can we collaborate?"></textarea>
+              </div>
+              <button type="submit" id="submit-btn"
+                class="w-full py-4 bg-gradient-to-r from-blue-600 to-teal-500 rounded-lg font-medium text-white shadow-[0_0_15px_rgba(0,243,255,0.2)] hover:shadow-[0_0_25px_rgba(0,243,255,0.5)] transition-all flex justify-center items-center gap-2 mt-4">
+                <i data-feather="send" class="w-4 h-4"></i> Send Message
+              </button>
+              <div id="form-status" class="hidden mt-4 text-center font-mono text-sm"></div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center py-6 text-neutral-500 text-sm border-t border-white/5 bg-black/50">
+    <p>Crafted for impact. © 2026 Santhushi Ekanayake.</p>
+  </footer>
+
+  <script>
+    feather.replace(); // Initialize Icons
+
+    // 1. Cursor Spotlight
+    const spotlight = document.getElementById('spotlight');
+    document.addEventListener('mousemove', (e) => {
+      spotlight.style.opacity = '1';
+      spotlight.style.background = `radial-gradient(400px circle at ${e.clientX}px ${e.clientY}px, rgba(0, 243, 255, 0.08), transparent 80%)`;
+    });
+
+    // 2. Sticky Navbar
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('glass', 'py-3');
+        navbar.classList.remove('py-5', 'bg-transparent');
+      } else {
+        navbar.classList.add('py-5', 'bg-transparent');
+        navbar.classList.remove('glass', 'py-3');
+      }
+    });
+
+    // 3. Typing Effect
+    const texts = ["Turning Data into Decisions", "Analyzed 500K+ Records", "Building ML Models"];
+    let textIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typingElement = document.getElementById('typing-text');
+
+    function typeEffect() {
+      const currentText = texts[textIndex];
+      if (isDeleting) {
+        typingElement.innerText = currentText.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typingElement.innerText = currentText.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typeSpeed = isDeleting ? 30 : 70;
+
+      if (!isDeleting && charIndex === currentText.length) {
+        typeSpeed = 2000;
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        textIndex = (textIndex + 1) % texts.length;
+        typeSpeed = 500;
+      }
+      setTimeout(typeEffect, typeSpeed);
+    }
+    setTimeout(typeEffect, 1000);
+
+    // 4. Scroll Reveal & Counters
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+
+          // Trigger counters
+          const counters = entry.target.querySelectorAll('.counter');
+          counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const duration = 2000; // ms
+            const step = target / (duration / 16); // 60fps
+            let current = 0;
+            const updateCounter = () => {
+              current += step;
+              if (current < target) {
+                counter.innerText = Math.ceil(current);
+                requestAnimationFrame(updateCounter);
+              } else {
+                counter.innerText = target;
+              }
+            };
+            updateCounter();
+            counter.classList.remove('counter'); // run once
+          });
+
+          // Trigger Skill Bars
+          const skillFills = entry.target.querySelectorAll('.skill-fill');
+          skillFills.forEach(fill => {
+            fill.style.width = fill.getAttribute('data-width');
+          });
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // 5. Skill Bars injection
+    const skills = [
+      { name: "Python", level: 95 },
+      { name: "SQL", level: 90 },
+      { name: "R", level: 85 },
+      { name: "Power BI", level: 88 },
+      { name: "TensorFlow", level: 75 },
+    ];
+    const skillContainer = document.getElementById('skill-bars');
+    skills.forEach(skill => {
+      skillContainer.innerHTML += `
+        <div>
+          <div class="flex justify-between text-sm mb-1 text-white">
+            <span class="font-mono text-neutral-300">${skill.name}</span>
+            <span class="text-neonBlue">${skill.level}%</span>
+          </div>
+          <div class="h-2 w-full bg-neutral-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-blue-600 to-neonBlue skill-fill transition-all duration-1000 w-0" data-width="${skill.level}%"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    // 6. Tilt Cards
+    VanillaTilt.init(document.querySelectorAll(".tilt-card"), {
+      max: 5,
+      speed: 400,
+      glare: true,
+      "max-glare": 0.1,
+    });
+
+
+
+    // 8. Scroll to Top Logic
+    const scrollTopBtn = document.getElementById('scroll-top-btn');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        scrollTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+        scrollTopBtn.classList.add('opacity-100', 'pointer-events-auto');
+      } else {
+        scrollTopBtn.classList.remove('opacity-100', 'pointer-events-auto');
+        scrollTopBtn.classList.add('opacity-0', 'pointer-events-none');
+      }
+    });
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 9. Floating Background Particles
+    const particlesContainer = document.getElementById('particles-container');
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.top = Math.random() * 100 + 'vh';
+      p.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      p.style.animationDelay = Math.random() * 5 + 's';
+      particlesContainer.appendChild(p);
+    }
+
+    // keyframe for dynamic particles injection
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; transform: translateX(10px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 10. Contact Form Logic (EmailJS)
+    const contactForm = document.getElementById('contact-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const formStatus = document.getElementById('form-status');
+
+    if (contactForm) {
+      contactForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="animate-pulse">Sending...</span>';
+        submitBtn.disabled = true;
+        formStatus.className = 'hidden mt-4 text-center font-mono text-sm';
+
+        // IMPORTANT: Replace 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with your actual IDs from EmailJS
+        emailjs.sendForm('service_kxfrbyl', 'template_9rz1149', this)
+          .then(() => {
+            formStatus.innerText = "Message sent successfully! \u2713";
+            formStatus.className = 'mt-4 text-center font-mono text-sm text-neonGreen';
+            contactForm.reset();
+          }, (error) => {
+            console.error('EmailJS Error:', error);
+            formStatus.innerText = "Failed to send message. Please check console.";
+            formStatus.className = 'mt-4 text-center font-mono text-sm text-red-400';
+          })
+          .finally(() => {
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+            feather.replace(); // Re-initialize icons if the button innerHTML erased them
+          });
+      });
+    }
+  </script>
+</body>
+
+</html>
